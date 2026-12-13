@@ -1,0 +1,25 @@
+spark:
+  app_name: nyc-taxi-spark
+  master: "local[2]"
+
+sources:
+  trips:
+    type: parquet
+    path: data/raw/yellow_tripdata/yellow_tripdata_2026-09.parquet
+  zones:
+    type: csv
+    path: data/raw/taxi_zone_lookup.csv
+
+paths:
+  stg_trips: data/output/staging/stg_trips
+  daily_trips: data/output/marts/daily_trips
+  top_pickup_zones: data/output/marts/top_pickup_zones
+  payment_stats: data/output/marts/payment_stats
+
+pipeline:
+  month: "2026-09"
+  workflows:
+    - staging
+    - daily_trips
+    - top_pickup_zones
+    - payment_stats
