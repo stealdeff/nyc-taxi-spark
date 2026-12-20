@@ -35,6 +35,7 @@ os.environ.setdefault("JAVA_HOME", r"C:\Program Files\Microsoft\jdk-17.0.21.103-
 
 from src.factory.extractor import RawTripsExtractor
 from src.transforms.stg_trips import build_stg_trips
+from src.transforms.payment_stats import build_payment_stats
 from src.transforms.daily_trips import build_daily_trips
 
 
@@ -42,9 +43,10 @@ def main() -> None:
     raw = RawTripsExtractor().extract()["raw_trips"]
     stg = build_stg_trips(raw, "2026-09")
     daily = build_daily_trips(stg)
-
     daily.show(31, truncate=False)
     print("days:", daily.count())
+    payment = build_payment_stats(stg)
+    payment.show(truncate=False)
 
 
 if __name__ == "__main__":
