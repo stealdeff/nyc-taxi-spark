@@ -54,10 +54,15 @@ def main() -> None:
     payment.show(truncate=False)
 
     cfg = load_config()
-    out = Path(resolve(cfg["paths"]["daily_trips"]))
-    out.mkdir(parents=True, exist_ok=True)
-    daily.toPandas().to_parquet(out / "daily_trips.parquet", index=False)
-    print("saved to", out)
+    out_marts = Path(resolve(cfg["paths"]["daily_trips"]))
+    out_marts.mkdir(parents=True, exist_ok=True)
+    out_stg = Path(resolve(cfg["paths"]["stg_trips"]))
+    out_stg.mkdir(parents=True, exist_ok=True)
+    daily.toPandas().to_parquet(out_marts / "daily_trips.parquet", index=False)
+    print("saved to", out_marts)
+    stg.toPandas().to_parquet(out_stg / "stg_trips.parquet", index=False)
+    print("saved to", out_stg)
+    
     
 if __name__ == "__main__":
     main()
