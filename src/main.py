@@ -31,13 +31,15 @@
 #     main()
 
 import os
+from pathlib import Path
 os.environ.setdefault("JAVA_HOME", r"C:\Program Files\Microsoft\jdk-17.0.21.103-hotspot")
 
 from src.factory.extractor import RawTripsExtractor
 from src.transforms.stg_trips import build_stg_trips
 from src.transforms.payment_stats import build_payment_stats
 from src.transforms.daily_trips import build_daily_trips
-
+from src.factory.loader_factory import get_sink_source
+from src.config import load_config, resolve
 
 def main() -> None:
     raw = RawTripsExtractor().extract()["raw_trips"]
@@ -48,6 +50,14 @@ def main() -> None:
     payment = build_payment_stats(stg)
     payment.show(truncate=False)
 
+    payment = build_payment_stats(stg)
+    payment.show(truncate=False)
 
+    cfg = load_config()
+    out = Path(resolve(cfg["paths"]["daily_trips"]))
+    out.mkdir(parents=True, exist_ok=True)
+    daily.toPandas().to_parquet(out / "daily_trips.parquet", index=False)
+    print("saved to", out)
+    
 if __name__ == "__main__":
     main()
