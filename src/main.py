@@ -58,7 +58,7 @@ def main() -> None:
     cfg = load_config()
     zones = get_data_source("csv", resolve(cfg["sources"]["zones"]["path"])).get_df()
     top_zones=build_top_pickup_zones(stg,zones)
-    top_zones.show()
+    top_zones.show(60, truncate=False)
     
     
     
@@ -66,10 +66,15 @@ def main() -> None:
     out_marts.mkdir(parents=True, exist_ok=True)
     out_stg = Path(resolve(cfg["paths"]["stg_trips"]))
     out_stg.mkdir(parents=True, exist_ok=True)
+    out_payment=Path(resolve(cfg["paths"]["payment_stats"]))
+    out_payment.mkdir(parents=True, exist_ok=True)
+    out_top_pickup_zones=Path(resolve(cfg["paths"]["top_pickup_zones"]))
+    out_top_pickup_zones.mkdir(parents=True, exist_ok=True)
+    
     daily.toPandas().to_parquet(out_marts / "daily_trips.parquet", index=False)
-    print("saved to", out_marts)
     stg.toPandas().to_parquet(out_stg / "stg_trips.parquet", index=False)
-    print("saved to", out_stg)
+    payment.toPandas().to_parquet(out_payment / "payment_stats.parquet", index=False)
+    top_zones.toPandas().to_parquet(out_top_pickup_zones / "top_pickup_zones.parquet", index=False)
     
     
 if __name__ == "__main__":
