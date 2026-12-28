@@ -42,44 +42,27 @@ from src.transforms.daily_trips import build_daily_trips
 from src.transforms.top_pickup_zones import build_top_pickup_zones 
 from src.factory.reader_factory import get_data_source
 from src.config import load_config, resolve
-
+from  src.loaders import get_loader
 def main() -> None:
-    raw = RawTripsExtractor().extract()["raw_trips"]
-    stg = build_stg_trips(raw, "2026-09")
-    
-    daily = build_daily_trips(stg)
-    daily.show(31, truncate=False)
-    print("days:", daily.count())
-    payment = build_payment_stats(stg)
-    payment.show(truncate=False)
-    
-    
-    
     cfg = load_config()
-    zones = get_data_source("csv", resolve(cfg["sources"]["zones"]["path"])).get_df()
-    top_zones=build_top_pickup_zones(stg,zones)
-    top_zones.show(60, truncate=False)
+    raw = RawTripsExtractor().extract()["raw_trips"]
+    month = cfg["pipeline"]["month"]
     
-    
-    
-    out_marts = Path(resolve(cfg["paths"]["daily_trips"]))
-    out_marts.mkdir(parents=True, exist_ok=True)
-    out_stg = Path(resolve(cfg["paths"]["stg_trips"]))
-    out_stg.mkdir(parents=True, exist_ok=True)
-    out_payment=Path(resolve(cfg["paths"]["payment_stats"]))
-    out_payment.mkdir(parents=True, exist_ok=True)
-    out_top_pickup_zones=Path(resolve(cfg["paths"]["top_pickup_zones"]))
-    out_top_pickup_zones.mkdir(parents=True, exist_ok=True)
-    
-    # daily.toPandas().to_parquet(out_marts / "daily_trips.parquet", index=False)
-    # stg.toPandas().to_parquet(out_stg / "stg_trips.parquet", index=False)
-    # payment.toPandas().to_parquet(out_payment / "payment_stats.parquet", index=False)
-    # top_zones.toPandas().to_parquet(out_top_pickup_zones / "top_pickup_zones.parquet", index=False)
-    
-    get_sink_source("local", daily, resolve(cfg["paths"]["daily_trips"]), "overwrite").load_df()
-    get_sink_source("local", payment, resolve(cfg["paths"]["payment_stats"]), "overwrite").load_df()
-    get_sink_source("local", top_zones, resolve(cfg["paths"]["top_pickup_zones"]), "overwrite").load_df()
-    get_sink_source("local", stg, resolve(cfg["paths"]["stg_trips"]), "overwrite").load_df()
-    
+    stg = build_stg_trips(raw, month)
+    daily = build_daily_trips(stg)
+    payment = build_payment_stats(stg)
+    zones = get_data_source(
+        "csv", resolve(cfg["sources"]["zones"]["path"])
+    ).get_df()
+    top_zones = build_top_pickup_zones(stg, zones)
+ 
+    get_loader("staging", stg).sink()
+    get_loader("daily_trips", daily).sink()
+    get_loader("payment_stats", payment).sink()
+    get_loader("top_pickup_zones", top_zones).sink()
+
+    print("Done: staging + 3 marts saved")
+
+
 if __name__ == "__main__":
     main()

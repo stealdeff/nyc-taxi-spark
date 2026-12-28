@@ -1,13 +1,16 @@
 from src.transforms.transformers import (
     DailyTripsTransformer,
     Transformer,
-    StgTripsTransformer
+    StgTripsTransformer,
+    PaymentStatsTransformer,
+    TopPickupZonesTransformer
 )
 
 _TRANSFORMERS = {
     "staging": StgTripsTransformer,
     "daily_trips": DailyTripsTransformer,
- 
+    "payment_stats": PaymentStatsTransformer,
+    "top_pickup_zones": TopPickupZonesTransformer
 }
 
 
